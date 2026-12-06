@@ -6,6 +6,7 @@ import socket
 import dataclasses
 import threading
 from typing import Tuple, List
+from unittest.mock import Mock, call
 
 
 @pytest.fixture(name="server_socket")
@@ -60,6 +61,20 @@ def connected_transport(server: Server):
     transport.connect()
     assert server.event.wait(10)
     return transport, server.connections[-1]
+
+
+def test_transport_reset_waits_one_second(monkeypatch):
+    reset = Mock()
+    monkeypatch.setattr(RFXtrx.socket, "socket", Mock(return_value=reset.sock))
+    monkeypatch.setattr(RFXtrx, "sleep", reset.sleep)
+    transport = RFXtrx.PyNetworkTransport(("127.0.0.1", 10001))
+
+    transport.reset()
+
+    reset.assert_has_calls([
+        call.sock.send(bytearray([0x0D] + [0x00] * 13)),
+        call.sleep(1),
+    ])
 
 
 def test_transport_shutdown_between_packet(server: Server):
