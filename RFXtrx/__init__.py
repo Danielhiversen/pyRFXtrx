@@ -1050,7 +1050,7 @@ class PyNetworkTransport(RFXtrxTransport):
         try:
             self.send(b'\x0D\x00\x00\x00\x00\x00\x00'
                       b'\x00\x00\x00\x00\x00\x00\x00')
-            sleep(0.3)
+            sleep(1)
             self.sock.sendall(b'')
         except socket.error as exception:
             raise RFXtrxTransportError(
